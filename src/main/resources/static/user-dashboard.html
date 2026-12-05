@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DriveConnect - User Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f2f5fa;
+}
+
+header {
+    background: #142b4a;
+    color: white;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h2 {
+    color: #f5c542;
+}
+
+header button {
+    padding: 9px 18px;
+    background: #f5c542;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.welcome {
+    padding: 35px 7%;
+}
+
+.welcome h1 {
+    color: #142b4a;
+    margin-bottom: 10px;
+}
+
+.container {
+    padding: 0 7% 40px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 22px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
+
+.card h3 {
+    color: #142b4a;
+    margin-bottom: 12px;
+}
+
+.card p {
+    color: #666;
+    line-height: 1.5;
+}
+
+.card button {
+    margin-top: 18px;
+    padding: 10px 15px;
+    background: #142b4a;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>DriveConnect</h2>
+    <button onclick="logout()">Logout</button>
+</header>
+
+<section class="welcome">
+    <h1 id="welcomeMessage">Welcome!</h1>
+    <p>Manage your car, find drivers and track your bookings.</p>
+</section>
+
+<div class="container">
+
+    <div class="card">
+        <h3>Register Your Car</h3>
+        <p>Add your car details to book a driver for your vehicle.</p>
+        <button onclick="location.href='/car-register.html'">
+            Register Car
+        </button>
+    </div>
+
+    <div class="card">
+        <h3>Find a Driver</h3>
+        <p>Search and choose an available driver for your journey.</p>
+        <button onclick="location.href='/find-driver.html'">
+            Find Driver
+        </button>
+    </div>
+
+    <div class="card">
+        <h3>My Bookings</h3>
+        <p>View your booking history and current booking status.</p>
+        <button onclick="location.href='/my-bookings.html'">
+            View Bookings
+        </button>
+    </div>
+
+</div>
+
+<script>
+
+const user = JSON.parse(localStorage.getItem("loggedInUser"));
+
+if (!user || user.role !== "USER") {
+    window.location.href = "/login.html";
+} else {
+    document.getElementById("welcomeMessage").innerText =
+        "Welcome, " + user.fullName + "!";
+}
+
+function logout() {
+    localStorage.removeItem("loggedInUser");
+    window.location.href = "/login.html";
+}
+
+</script>
+
+</body>
+</html>

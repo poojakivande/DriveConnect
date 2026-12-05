@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DriveConnect - Register Car</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f2f5fa;
+    padding: 30px;
+}
+
+.container {
+    max-width: 500px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+h2 {
+    text-align: center;
+    color: #142b4a;
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    margin: 13px 0 6px;
+}
+
+input, select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 22px;
+    background: #142b4a;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#message {
+    text-align: center;
+    margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Register Your Car</h2>
+
+<form id="carForm">
+
+    <label>Car Brand</label>
+    <input type="text" id="brand" placeholder="e.g. Hyundai" required>
+
+    <label>Car Model</label>
+    <input type="text" id="model" placeholder="e.g. Creta" required>
+
+    <label>Registration Number</label>
+    <input type="text" id="registrationNumber"
+           placeholder="e.g. TS09AB1234" required>
+
+    <label>Fuel Type</label>
+    <select id="fuelType" required>
+        <option value="">Select Fuel Type</option>
+        <option value="Petrol">Petrol</option>
+        <option value="Diesel">Diesel</option>
+        <option value="CNG">CNG</option>
+        <option value="Electric">Electric</option>
+        <option value="Hybrid">Hybrid</option>
+    </select>
+
+    <label>Transmission</label>
+    <select id="transmission" required>
+        <option value="">Select Transmission</option>
+        <option value="Manual">Manual</option>
+        <option value="Automatic">Automatic</option>
+    </select>
+
+    <button type="submit">Register Car</button>
+
+</form>
+
+<p id="message"></p>
+
+</div>
+
+<script>
+
+document.getElementById("carForm").addEventListener("submit",
+async function(event) {
+
+    event.preventDefault();
+
+    const user = JSON.parse(localStorage.getItem("loggedInUser"));
+
+    if (!user || user.role !== "USER") {
+        alert("Please login as Customer first.");
+        window.location.href = "/login.html";
+        return;
+    }
+
+    const carData = {
+        userId: user.id,
+        brand: document.getElementById("brand").value,
+        model: document.getElementById("model").value,
+        registrationNumber: document.getElementById("registrationNumber").value,
+        fuelType: document.getElementById("fuelType").value,
+        transmission: document.getElementById("transmission").value
+    };
+
+    const message = document.getElementById("message");
+
+    try {
+
+        const response = await fetch("/api/cars/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(carData)
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            message.style.color = "green";
+            message.innerText = "Car Registered Successfully!";
+            document.getElementById("carForm").reset();
+        } else {
+            message.style.color = "red";
+            message.innerText = "Car Registration Failed!";
+        }
+
+    } catch (error) {
+        message.style.color = "red";
+        message.innerText = "Something went wrong!";
+        console.error(error);
+    }
+
+});
+
+</script>
+
+</body>
+</html>

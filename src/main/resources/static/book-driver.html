@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DriveConnect - Book Driver</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f2f5fa;
+    padding: 30px;
+}
+
+.container {
+    max-width: 500px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+h2 {
+    text-align: center;
+    color: #142b4a;
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin: 13px 0 6px;
+}
+
+input, select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.driver-info {
+    background: #f2f5fa;
+    padding: 15px;
+    border-radius: 7px;
+    margin-bottom: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 20px;
+    background: #142b4a;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#total {
+    margin-top: 15px;
+    font-weight: bold;
+    color: #142b4a;
+    font-size: 18px;
+}
+
+#message {
+    text-align: center;
+    margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Book Your Driver</h2>
+
+<div class="driver-info">
+    <h3 id="driverName">Driver Name</h3>
+    <p>Hourly Rate: ₹<span id="driverRate">0</span></p>
+</div>
+
+<form id="bookingForm">
+
+    <label>Select Your Car</label>
+    <select id="carId" required>
+        <option value="">Loading Cars...</option>
+    </select>
+
+    <label>Booking Date</label>
+    <input type="date" id="bookingDate" required>
+
+    <label>Booking Time</label>
+    <input type="time" id="bookingTime" required>
+
+    <label>Number of Hours</label>
+    <input type="number" id="hours" min="1" value="1" required>
+
+    <p id="total">Total Amount: ₹0</p>
+
+    <button type="submit">Confirm Booking</button>
+
+</form>
+
+<p id="message"></p>
+
+</div>
+
+<script>
+
+const user = JSON.parse(localStorage.getItem("loggedInUser"));
+const driver = JSON.parse(localStorage.getItem("selectedDriver"));
+
+if (!user || user.role !== "USER") {
+    window.location.href = "/login.html";
+}
+
+if (!driver) {
+    alert("Please select a driver first.");
+    window.location.href = "/find-driver.html";
+} else {
+    document.getElementById("driverName").innerText = driver.fullName;
+    document.getElementById("driverRate").innerText = driver.hourlyRate;
+}
+
+const hoursInput = document.getElementById("hours");
+
+function calculateTotal() {
+    if (driver) {
+        const hours = Number(hoursInput.value) || 0;
+        const total = hours * Number(driver.hourlyRate);
+        document.getElementById("total").innerText =
+            "Total Amount: ₹" + total;
+    }
+}
+
+hoursInput.addEventListener("input", calculateTotal);
+
+async function loadCars() {
+
+    const carSelect = document.getElementById("carId");
+
+    try {
+        const response = await fetch("/api/cars/user/" + user.id);
+        const cars = await response.json();
+
+        carSelect.innerHTML = '<option value="">Select Your Car</option>';
+
+        if (!response.ok) {
+            carSelect.innerHTML = '<option value="">Unable to load cars</option>';
+            return;
+        }
+
+        if (cars.length === 0) {
+            carSelect.innerHTML = '<option value="">No registered cars found</option>';
+            return;
+        }
+
+        cars.forEach(car => {
+            const option = document.createElement("option");
+            option.value = car.id;
+            option.textContent = car.brand + " " + car.model +
+                " (" + car.registrationNumber + ")";
+            carSelect.appendChild(option);
+        });
+
+    } catch (error) {
+        carSelect.innerHTML = '<option value="">Error loading cars</option>';
+        console.error(error);
+    }
+}
+
+loadCars();
+calculateTotal();
+
+document.getElementById("bookingForm").addEventListener("submit",
+async function(event) {
+
+    event.preventDefault();
+
+    if (!driver || !user) return;
+
+    const bookingData = {
+        userId: user.id,
+        driverId: driver.id,
+        carId: document.getElementById("carId").value,
+        bookingDate: document.getElementById("bookingDate").value,
+        bookingTime: document.getElementById("bookingTime").value,
+        hours: Number(hoursInput.value),
+        hourlyRate: Number(driver.hourlyRate)
+    };
+
+    const message = document.getElementById("message");
+
+    try {
+
+        const response = await fetch("/api/bookings/create", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(bookingData)
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            message.style.color = "green";
+            message.innerText =
+                "Booking Successful! Booking Status: " + data.bookingStatus;
+        } else {
+            message.style.color = "red";
+            message.innerText = "Booking Failed!";
+        }
+
+    } catch (error) {
+        message.style.color = "red";
+        message.innerText = "Something went wrong!";
+        console.error(error);
+    }
+
+});
+
+</script>
+
+</body>
+</html>

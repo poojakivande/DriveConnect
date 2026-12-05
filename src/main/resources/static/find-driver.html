@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DriveConnect - Find Driver</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f2f5fa;
+    padding: 30px;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+}
+
+h2 {
+    color: #142b4a;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.search-box {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+}
+
+.search-box input {
+    padding: 10px;
+    width: 42%;
+    margin: 8px 1%;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+button {
+    padding: 10px 18px;
+    background: #142b4a;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+.driver-card {
+    background: white;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 9px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+}
+
+.driver-card h3 {
+    color: #142b4a;
+    margin-bottom: 10px;
+}
+
+.driver-card p {
+    margin: 7px 0;
+}
+
+#message {
+    text-align: center;
+    margin: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Find Your Driver</h2>
+
+<div class="search-box">
+
+    <h3>Search Drivers</h3>
+
+    <input type="number" id="experience"
+           placeholder="Minimum Experience (Years)" min="0">
+
+    <input type="number" id="hourlyRate"
+           placeholder="Maximum Hourly Rate" min="0">
+
+    <button onclick="searchDrivers()">Search</button>
+    <button onclick="loadDrivers()">Show All Drivers</button>
+
+</div>
+
+<p id="message"></p>
+
+<div id="driverList"></div>
+
+</div>
+
+<script>
+
+const user = JSON.parse(localStorage.getItem("loggedInUser"));
+
+if (!user || user.role !== "USER") {
+    window.location.href = "/login.html";
+} else {
+    loadDrivers();
+}
+
+async function loadDrivers() {
+    await fetchDrivers("/api/drivers/available");
+}
+
+async function searchDrivers() {
+
+    const experience = document.getElementById("experience").value;
+    const hourlyRate = document.getElementById("hourlyRate").value;
+
+    if (experience === "" || hourlyRate === "") {
+        document.getElementById("message").innerText =
+            "Please enter experience and hourly rate.";
+        return;
+    }
+
+    const url = "/api/drivers/search?experience="
+        + encodeURIComponent(experience)
+        + "&hourlyRate=" + encodeURIComponent(hourlyRate);
+
+    await fetchDrivers(url);
+}
+
+async function fetchDrivers(url) {
+
+    const driverList = document.getElementById("driverList");
+    const message = document.getElementById("message");
+
+    driverList.innerHTML = "";
+    message.innerText = "Loading drivers...";
+
+    try {
+
+        const response = await fetch(url);
+        const drivers = await response.json();
+
+        message.innerText = "";
+
+        if (!response.ok) {
+            message.innerText = "Unable to load drivers.";
+            return;
+        }
+
+        if (drivers.length === 0) {
+            message.innerText = "No available drivers found.";
+            return;
+        }
+
+        drivers.forEach(driver => {
+
+            const card = document.createElement("div");
+            card.className = "driver-card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = driver.fullName;
+
+            const details = [
+                "Experience: " + driver.experience + " years",
+                "Hourly Rate: ₹" + driver.hourlyRate,
+                "Phone: " + driver.phone,
+                "Available: " + (driver.available ? "Yes" : "No")
+            ];
+
+            card.appendChild(heading);
+
+            details.forEach(detail => {
+                const p = document.createElement("p");
+                p.textContent = detail;
+                card.appendChild(p);
+            });
+
+            const bookButton = document.createElement("button");
+            bookButton.textContent = "Book This Driver";
+            bookButton.onclick = function() {
+                localStorage.setItem("selectedDriver", JSON.stringify({
+                    id: driver.id,
+                    fullName: driver.fullName,
+                    hourlyRate: driver.hourlyRate
+                }));
+
+                window.location.href = "/book-driver.html";
+            };
+
+            card.appendChild(bookButton);
+            driverList.appendChild(card);
+
+        });
+
+    } catch (error) {
+        message.innerText = "Something went wrong!";
+        console.error(error);
+    }
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DriveConnect - Find Your Trusted Driver</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f5f6fa;
+    color: #222;
+}
+
+header {
+    background: #101d36;
+    color: white;
+    padding: 18px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    color: #f5bd4f;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+nav {
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-size: 15px;
+}
+
+nav a:hover {
+    color: #f5bd4f;
+}
+
+.hero {
+    background: linear-gradient(120deg, #101d36, #263e65);
+    color: white;
+    text-align: center;
+    padding: 90px 20px;
+}
+
+.hero h1 {
+    font-size: 42px;
+    margin-bottom: 18px;
+}
+
+.hero p {
+    font-size: 18px;
+    color: #e0e5ed;
+    margin-bottom: 30px;
+}
+
+.hero a {
+    display: inline-block;
+    background: #f5bd4f;
+    color: #101d36;
+    text-decoration: none;
+    padding: 13px 25px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.container {
+    width: 90%;
+    max-width: 1150px;
+    margin: 55px auto;
+}
+
+.section-title {
+    text-align: center;
+    color: #101d36;
+    margin-bottom: 35px;
+    font-size: 30px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 22px;
+}
+
+.card {
+    background: white;
+    padding: 30px 22px;
+    text-align: center;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+}
+
+.card .emoji {
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+
+.card h3 {
+    color: #101d36;
+    margin-bottom: 12px;
+}
+
+.card p {
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.card a {
+    display: inline-block;
+    background: #101d36;
+    color: white;
+    text-decoration: none;
+    padding: 11px 20px;
+    border-radius: 5px;
+}
+
+.card a:hover {
+    background: #263e65;
+}
+
+.about {
+    background: white;
+    padding: 35px;
+    border-radius: 10px;
+    text-align: center;
+    line-height: 1.8;
+    color: #555;
+    margin-top: 45px;
+}
+
+footer {
+    background: #101d36;
+    color: white;
+    text-align: center;
+    padding: 22px;
+    margin-top: 50px;
+}
+
+@media(max-width: 600px) {
+    header {
+        justify-content: center;
+    }
+
+    nav {
+        justify-content: center;
+    }
+
+    .hero h1 {
+        font-size: 30px;
+    }
+
+    .hero p {
+        font-size: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">DriveConnect</div>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="#services">Services</a>
+        <a href="/register.html">Register</a>
+        <a href="/login.html">Login</a>
+        <a href="/admin-login.html">Admin</a>
+    </nav>
+
+</header>
+
+<section class="hero">
+
+    <h1>Find Your Trusted Driver</h1>
+
+    <p>
+        Hire professional drivers for your own car.
+        Safe, simple and reliable.
+    </p>
+
+    <a href="/register.html">Get Started</a>
+
+</section>
+
+<div class="container" id="services">
+
+    <h2 class="section-title">Our Services</h2>
+
+    <div class="cards">
+
+        <div class="card">
+            <div class="emoji">🚗</div>
+            <h3>Hire a Driver</h3>
+            <p>
+                Search experienced drivers and book
+                a suitable driver for your car.
+            </p>
+            <a href="/login.html">Login as User</a>
+        </div>
+
+        <div class="card">
+            <div class="emoji">👨‍✈️</div>
+            <h3>Register as Driver</h3>
+            <p>
+                Join DriveConnect, create your driver
+                profile and receive booking requests.
+            </p>
+            <a href="/register.html">Register Now</a>
+        </div>
+
+        <div class="card">
+            <div class="emoji">📋</div>
+            <h3>Manage Bookings</h3>
+            <p>
+                View your bookings, track booking status
+                and manage your requests.
+            </p>
+            <a href="/login.html">Login Now</a>
+        </div>
+
+        <div class="card">
+            <div class="emoji">⚙️</div>
+            <h3>Admin Panel</h3>
+            <p>
+                Manage and monitor users, drivers,
+                cars and bookings.
+            </p>
+            <a href="/admin-login.html">Admin Login</a>
+        </div>
+
+    </div>
+
+    <div class="about">
+        <h2>About DriveConnect</h2>
+
+        <p>
+            DriveConnect is a platform that connects
+            car owners with professional drivers.
+            Users can register their cars, search for
+            drivers and book them easily. Drivers can
+            manage booking requests, while administrators
+            can monitor the platform.
+        </p>
+    </div>
+
+</div>
+
+<footer>
+    <p>© 2026 DriveConnect. All Rights Reserved.</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriveConnect Registration</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            margin: 0;
+            color: #17243b;
+        }
+
+        header {
+            background: #10213c;
+            color: white;
+            padding: 20px 7%;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 500px;
+            background: white;
+            margin: 40px auto;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 3px 15px #00000015;
+        }
+
+        h2 {
+            text-align: center;
+            color: #173d66;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 25px;
+            background: #f5b942;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #message {
+            margin-top: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="/">← Back to DriveConnect</a>
+</header>
+
+<div class="container">
+
+    <h2>Create Your Account</h2>
+
+    <label>Select Registration Type</label>
+    <select id="role" onchange="changeForm()">
+        <option value="USER">Customer / User</option>
+        <option value="DRIVER">Driver</option>
+    </select>
+
+    <form id="registerForm">
+
+        <label>Full Name</label>
+        <input type="text" id="fullName" required>
+
+        <label>Email</label>
+        <input type="email" id="email" required>
+
+        <label>Phone</label>
+        <input type="tel" id="phone" required>
+
+        <label>Password</label>
+        <input type="password" id="password" required>
+
+        <div id="driverFields" class="hidden">
+
+            <label>Driving Licence Number</label>
+            <input type="text" id="licenseNumber">
+
+            <label>Experience (Years)</label>
+            <input type="number" id="experience" min="0">
+
+            <label>Hourly Rate (₹)</label>
+            <input type="number" id="hourlyRate" min="1">
+
+        </div>
+
+        <button type="submit">Register Now</button>
+
+    </form>
+
+    <p id="message"></p>
+
+</div>
+
+<script>
+
+    function changeForm() {
+        const role = document.getElementById("role").value;
+        const driverFields = document.getElementById("driverFields");
+
+        driverFields.classList.toggle("hidden", role !== "DRIVER");
+
+        document.getElementById("licenseNumber").required = role === "DRIVER";
+        document.getElementById("experience").required = role === "DRIVER";
+        document.getElementById("hourlyRate").required = role === "DRIVER";
+    }
+
+    document.getElementById("registerForm").addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const role = document.getElementById("role").value;
+
+        let url;
+        let data;
+
+        if (role === "USER") {
+
+            url = "/api/users/register";
+
+            data = {
+                fullName: document.getElementById("fullName").value,
+                email: document.getElementById("email").value,
+                phone: document.getElementById("phone").value,
+                password: document.getElementById("password").value,
+                role: "USER"
+            };
+
+        } else {
+
+            url = "/api/drivers/register";
+
+            data = {
+                fullName: document.getElementById("fullName").value,
+                email: document.getElementById("email").value,
+                phone: document.getElementById("phone").value,
+                password: document.getElementById("password").value,
+                licenseNumber: document.getElementById("licenseNumber").value,
+                experience: Number(document.getElementById("experience").value),
+                hourlyRate: Number(document.getElementById("hourlyRate").value),
+                available: true
+            };
+
+        }
+
+        const message = document.getElementById("message");
+        message.textContent = "Please wait...";
+
+        try {
+
+            const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Registration failed");
+            }
+
+            message.textContent = "Registration Successful!";
+            message.style.color = "green";
+
+            document.getElementById("registerForm").reset();
+            document.getElementById("role").value = "USER";
+            changeForm();
+
+        } catch (error) {
+
+            message.textContent = error.message;
+            message.style.color = "red";
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

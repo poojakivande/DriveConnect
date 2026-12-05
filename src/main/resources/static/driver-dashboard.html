@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Driver Dashboard - DriveConnect</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f3f5f9;
+    color: #222;
+}
+
+header {
+    background: #101d36;
+    color: white;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h2 {
+    color: #f5bd4f;
+}
+
+header button {
+    background: #f5bd4f;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.container {
+    width: 90%;
+    max-width: 1100px;
+    margin: 35px auto;
+}
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h1 {
+    color: #101d36;
+    margin-bottom: 8px;
+}
+
+.booking-card {
+    background: white;
+    padding: 22px;
+    margin-bottom: 18px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+}
+
+.booking-card h3 {
+    color: #101d36;
+    margin-bottom: 15px;
+}
+
+.details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.details p {
+    color: #555;
+    font-size: 14px;
+}
+
+.status {
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+button.action {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+    margin-right: 8px;
+}
+
+.accept {
+    background: #16834a;
+}
+
+.reject {
+    background: #d93636;
+}
+
+.message {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    color: #555;
+}
+
+@media(max-width: 600px) {
+    header {
+        padding: 15px 5%;
+    }
+    .container {
+        width: 92%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>DriveConnect</h2>
+    <button onclick="logout()">Logout</button>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+        <h1 id="welcomeMessage">Driver Dashboard</h1>
+        <p>Manage your booking requests here.</p>
+    </div>
+
+    <div id="bookingList">
+        <p class="message">Loading bookings...</p>
+    </div>
+
+</div>
+
+<script>
+
+const driver = JSON.parse(localStorage.getItem("loggedInUser"));
+
+if (!driver || driver.role !== "DRIVER") {
+    alert("Please login as a driver!");
+    window.location.href = "/login.html";
+} else {
+
+    document.getElementById("welcomeMessage").innerText =
+        "Welcome, " + driver.fullName;
+
+    loadBookings();
+}
+
+async function loadBookings() {
+
+    const bookingList = document.getElementById("bookingList");
+
+    try {
+
+        const response = await fetch(
+            "/api/bookings/driver/" + driver.id
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load bookings");
+        }
+
+        const bookings = await response.json();
+
+        bookingList.innerHTML = "";
+
+        if (bookings.length === 0) {
+            bookingList.innerHTML =
+                '<p class="message">No bookings received yet.</p>';
+            return;
+        }
+
+        bookings.forEach(booking => {
+
+            const card = document.createElement("div");
+            card.className = "booking-card";
+
+            let actionButtons = "";
+
+            if (booking.bookingStatus === "PENDING") {
+                actionButtons = `
+                    <button class="action accept"
+                        onclick="updateStatus('${booking.id}', 'accept')">
+                        Accept
+                    </button>
+
+                    <button class="action reject"
+                        onclick="updateStatus('${booking.id}', 'reject')">
+                        Reject
+                    </button>
+                `;
+            }
+
+            card.innerHTML = `
+                <h3>Booking Details</h3>
+
+                <div class="details">
+                    <p><strong>Booking ID:</strong> ${booking.id}</p>
+                    <p><strong>Customer ID:</strong> ${booking.userId}</p>
+                    <p><strong>Car ID:</strong> ${booking.carId}</p>
+                    <p><strong>Date:</strong> ${booking.bookingDate}</p>
+                    <p><strong>Time:</strong> ${booking.bookingTime}</p>
+                    <p><strong>Hours:</strong> ${booking.hours}</p>
+                    <p><strong>Hourly Rate:</strong> ₹${booking.hourlyRate}</p>
+                    <p><strong>Total Amount:</strong> ₹${booking.totalAmount}</p>
+                </div>
+
+                <p class="status">
+                    Status: ${booking.bookingStatus}
+                </p>
+
+                ${actionButtons}
+            `;
+
+            bookingList.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        bookingList.innerHTML =
+            '<p class="message">Error loading bookings. Please try again.</p>';
+
+        console.error(error);
+    }
+}
+
+async function updateStatus(bookingId, action) {
+
+    const confirmation = confirm(
+        "Are you sure you want to " + action + " this booking?"
+    );
+
+    if (!confirmation) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "/api/bookings/" + bookingId + "/" + action,
+            {
+                method: "PUT"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Booking update failed");
+        }
+
+        alert("Booking " + action + "ed successfully!");
+
+        loadBookings();
+
+    } catch (error) {
+
+        alert("Unable to update booking. Please try again.");
+        console.error(error);
+    }
+}
+
+function logout() {
+
+    localStorage.removeItem("loggedInUser");
+    window.location.href = "/login.html";
+
+}
+
+</script>
+
+</body>
+</html>
